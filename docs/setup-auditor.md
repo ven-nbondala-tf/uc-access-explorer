@@ -51,7 +51,7 @@ databricks api patch /api/2.0/preview/scim/v2/ServicePrincipals/<app-sp-id> \
   --json '{"schemas":["urn:ietf:params:scim:api:messages:2.0:PatchOp"],"Operations":[{"op":"remove","path":"entitlements","value":[{"value":"workspace-access"},{"value":"databricks-sql-access"}]}]}'
 ```
 
-Remove the app's `CAN_USE` in the warehouse's Permissions dialog. A PATCH cannot remove it, and a PUT replaces the whole list.
+Remove the app's `CAN_USE` in the warehouse's Permissions dialog. The dialog lists the app's service principal by name, as `app-<id> <app-name>`, not by application ID. A PATCH cannot remove it, and a PUT replaces the whole list.
 
 ## Check
 
