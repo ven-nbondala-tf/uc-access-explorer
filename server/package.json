@@ -1,0 +1,29 @@
+{
+  "name": "uc-access-explorer-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@databricks/sdk-auth": "^0.55.0",
+    "@databricks/sdk-core": "^0.51.2",
+    "@databricks/sdk-statementexecution": "^0.52.5",
+    "@databricks/sdk-uc-catalogs": "^0.52.5",
+    "@databricks/sdk-uc-externallocations": "^0.51.5",
+    "@databricks/sdk-uc-grants": "^0.51.5",
+    "@databricks/sdk-uc-secrets": "^0.51.5",
+    "@databricks/sdk-uc-workspacebindings": "^0.51.5",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

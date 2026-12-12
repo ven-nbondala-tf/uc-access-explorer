@@ -1,0 +1,15 @@
+{
+  "name": "uc-access-explorer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Access Explorer for Unity Catalog. Read-only view of who can access what.",
+  "license": "Apache-2.0",
+  "workspaces": ["server", "web"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "npm run build -w web && npm run build -w server",
+    "start": "node server/dist/index.js",
+    "test": "npm test -w server",
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w web"
+  }
+}

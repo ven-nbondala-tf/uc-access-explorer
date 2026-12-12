@@ -1,0 +1,28 @@
+bundle:
+  name: uc-access-explorer
+
+variables:
+  warehouse_id:
+    description: ID of the one SQL warehouse the app reads information_schema with. The owner grants CAN_USE on it to the app's service principal.
+
+  workspace_labels:
+    description: Optional display names for workspace IDs, as "id=label,id=label". "none" (the default) shows the IDs.
+    default: none
+
+resources:
+  apps:
+    uc_access_explorer:
+      name: uc-access-explorer
+      description: Access Explorer for Unity Catalog. Read-only view of who can access what.
+      source_code_path: .
+      config:
+        command: ["node", "server/dist/index.js"]
+        env:
+          - name: WAREHOUSE_ID
+            value: ${var.warehouse_id}
+          - name: WORKSPACE_LABELS
+            value: ${var.workspace_labels}
+
+targets:
+  default:
+    default: true
