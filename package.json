@@ -1,6 +1,6 @@
 {
   "name": "uc-access-explorer",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Access Explorer for Unity Catalog. Read-only view of who can access what.",
   "license": "Apache-2.0",

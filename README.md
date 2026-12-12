@@ -22,7 +22,7 @@ This version runs in **auditor mode**. User lookup mode (expanding groups and re
 - Tested on Databricks on AWS.
 
 ## Deploy in your workspace
-The steps below deploy the app to your own workspace. Step 5 needs a workspace admin who is also a metastore admin. The deploy itself changes no grants.
+The steps below deploy the app to your own workspace. Step 7 needs a workspace admin who is also a metastore admin. The deploy itself changes no grants.
 
 1. **Install the tools.** Install the [Databricks CLI](https://docs.databricks.com/aws/en/dev-tools/cli/install) (v1.24.0 was tested) and Node.js, then sign in:
    ```bash
@@ -48,9 +48,9 @@ The steps below deploy the app to your own workspace. Step 5 needs a workspace a
    databricks apps get uc-access-explorer -o json
    ```
    Copy `service_principal_client_id` (the application ID) and `service_principal_id` (the number). Run `databricks metastores current` for the metastore ID.
-7. **Grant what the app reads.** As the workspace and metastore admin, follow [docs/setup-auditor.md](docs/setup-auditor.md): `READ_METADATA` on the metastore, two entitlements, and `CAN_USE` on the warehouse. Do not make the service principal an admin.
+7. **Grant what the app reads.** As the workspace and metastore admin, follow [docs/setup-auditor.md](docs/setup-auditor.md): `READ_METADATA` on the metastore, two entitlements, and `CAN_USE` on the warehouse. Do not make the service principal an admin. The app starts before the grants exist, so press **Rebuild index** once after this step.
 8. **Choose who can open the app.** Give `CAN_USE` on the app only to admins and auditors. Anyone who can open it sees the grants on every object.
-9. **Open the app.** Open the root URL first so Databricks completes sign-in. `/api/health` returns `{"ok":true}`. The index builds in under a minute on a small metastore, and secrets finish in the background. Then press **Verify against Unity Catalog**.
+9. **Open the app.** Open the root URL first so Databricks completes sign-in. The first visit may show an account chooser and a consent page. Review it and click Allow. `/api/health` returns `{"ok":true}`. The index builds in under a minute on a small metastore, and secrets finish in the background. Then press **Verify against Unity Catalog**.
 
 To update, run `git pull` and `scripts/install.sh` again. To remove the app, see Cleanup.
 
@@ -138,8 +138,23 @@ These are observations from testing this app, not documented guarantees.
 - A grant made to a group that was deleted and recreated with the same name returned success but had no effect in our tests. Avoid reusing group names.
 
 ## Cleanup
-- `databricks bundle destroy` removes the app.
-- Revoke what `docs/setup-auditor.md` granted: `READ_METADATA` on the metastore and `CAN_USE` on the warehouse for the app's service principal.
+Do these in order. Deleting the app also deletes its service principal, which is why the revokes come first.
+1. Revoke `READ_METADATA` on the metastore:
+   ```bash
+   databricks api patch /api/2.1/unity-catalog/permissions/metastore/<metastore-id> \
+     --json '{"changes":[{"principal":"<app-sp-application-id>","remove":["READ_METADATA"]}]}'
+   ```
+2. Remove both entitlements:
+   ```bash
+   databricks api patch /api/2.0/preview/scim/v2/ServicePrincipals/<app-sp-id> \
+     --json '{"schemas":["urn:ietf:params:scim:api:messages:2.0:PatchOp"],"Operations":[{"op":"remove","path":"entitlements","value":[{"value":"workspace-access"},{"value":"databricks-sql-access"}]}]}'
+   ```
+3. Remove the app's `CAN_USE` in the warehouse's Permissions dialog. A PATCH cannot remove it, and a PUT replaces the whole list.
+4. Load `.env` and destroy the app:
+   ```bash
+   set -a; . ./.env; set +a
+   databricks bundle destroy
+   ```
 
 ## Roadmap
 - User lookup mode: expand groups and resolve a user to their groups.

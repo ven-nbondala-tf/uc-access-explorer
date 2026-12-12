@@ -3,3 +3,4 @@ dist/
 .env
 .databricks/
 *.log
+_local/

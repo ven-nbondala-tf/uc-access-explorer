@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.1
+
+- Removed the `/api/task0` route, a leftover from development.
+- `scripts/install.sh` runs `npm ci`, so a deploy installs exactly the versions in the lock file.
+- README: the deploy intro now says step 7 (the grants) needs a workspace admin who is also a metastore admin.
+- `.gitignore` ignores `_local/`.
+- Retaken Workspaces screenshot.
+- README: consent page, rebuild after grants, cleanup order and commands.
+
 ## 0.1.0
 
 First release. Auditor mode only: the app shows what the index and Unity Catalog report, and never changes anything.

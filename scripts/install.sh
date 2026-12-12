@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 if [ -f .env ]; then set -a; . ./.env; set +a; fi
 : "${BUNDLE_VAR_warehouse_id:?Set BUNDLE_VAR_warehouse_id in .env (see .env.example)}"
 
-npm install
+npm ci
 npm run build
 databricks bundle deploy
 databricks bundle run uc_access_explorer

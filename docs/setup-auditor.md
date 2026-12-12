@@ -39,6 +39,20 @@ databricks api patch /api/2.0/permissions/warehouses/<warehouse-id> \
 
 Give `CAN_USE` on the app only to admins and auditors. The app shows who can access every object, so anyone who can open it can read that.
 
+## Remove the grants
+
+Run these before you delete the app. Deleting the app also deletes its service principal.
+
+```bash
+databricks api patch /api/2.1/unity-catalog/permissions/metastore/<metastore-id> \
+  --json '{"changes":[{"principal":"<app-sp-application-id>","remove":["READ_METADATA"]}]}'
+
+databricks api patch /api/2.0/preview/scim/v2/ServicePrincipals/<app-sp-id> \
+  --json '{"schemas":["urn:ietf:params:scim:api:messages:2.0:PatchOp"],"Operations":[{"op":"remove","path":"entitlements","value":[{"value":"workspace-access"},{"value":"databricks-sql-access"}]}]}'
+```
+
+Remove the app's `CAN_USE` in the warehouse's Permissions dialog. A PATCH cannot remove it, and a PUT replaces the whole list.
+
 ## Check
 
 Open the app. The health route `/api/health` returns `{"ok":true}`. Do not grant the service principal an admin role for auditor mode. Admin membership belongs to the optional user lookup mode.
