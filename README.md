@@ -21,12 +21,44 @@ This version runs in **auditor mode**. User lookup mode (expanding groups and re
 - Databricks CLI v1.24.0 (the version tested) and Node.js (tested with v24.14.0).
 - Tested on Databricks on AWS.
 
-## Setup, auditor mode
-1. `cp .env.example .env` and set `BUNDLE_VAR_warehouse_id` to the ID of one SQL warehouse. Authenticate the Databricks CLI for your workspace.
-2. Run `scripts/install.sh`. It installs dependencies, builds, runs `databricks bundle deploy` and `databricks bundle run`. It changes no grants.
-3. **Owner does this by hand**: follow `docs/setup-auditor.md`. It grants the app's service principal `READ_METADATA` on the metastore, the `workspace-access` and `databricks-sql-access` entitlements, and `CAN_USE` on the warehouse. No admin role is needed. The app cannot do this for itself, and the build never creates a secret.
-4. **Owner does this by hand**: give `CAN_USE` on the app only to admins and auditors. Anyone who can open the app can read the grants of every object.
-5. Open the app URL. Open the root page first so Databricks completes sign-in, then use the app.
+## Deploy in your workspace
+The steps below deploy the app to your own workspace. Step 5 needs a workspace admin who is also a metastore admin. The deploy itself changes no grants.
+
+1. **Install the tools.** Install the [Databricks CLI](https://docs.databricks.com/aws/en/dev-tools/cli/install) (v1.24.0 was tested) and Node.js, then sign in:
+   ```bash
+   databricks auth login --host https://<workspace-host>
+   ```
+2. **Get the code.**
+   ```bash
+   git clone https://github.com/ven-nbondala-tf/uc-access-explorer.git
+   cd uc-access-explorer
+   ```
+3. **Choose one SQL warehouse** and note its ID:
+   ```bash
+   databricks warehouses list
+   ```
+4. **Create `.env`.** Copy `.env.example` to `.env` and set `DATABRICKS_HOST` (the workspace URL, no trailing slash) and `BUNDLE_VAR_warehouse_id`. Optionally set `BUNDLE_VAR_workspace_labels` to show workspace names instead of IDs. `.env` is ignored by git.
+5. **Deploy.**
+   ```bash
+   scripts/install.sh
+   ```
+   It installs the dependencies, builds the app, runs `databricks bundle deploy` and `databricks bundle run`, and prints the app URL. It creates no secrets or tokens.
+6. **Find the app's service principal.** Databricks Apps created it for you:
+   ```bash
+   databricks apps get uc-access-explorer -o json
+   ```
+   Copy `service_principal_client_id` (the application ID) and `service_principal_id` (the number). Run `databricks metastores current` for the metastore ID.
+7. **Grant what the app reads.** As the workspace and metastore admin, follow [docs/setup-auditor.md](docs/setup-auditor.md): `READ_METADATA` on the metastore, two entitlements, and `CAN_USE` on the warehouse. Do not make the service principal an admin.
+8. **Choose who can open the app.** Give `CAN_USE` on the app only to admins and auditors. Anyone who can open it sees the grants on every object.
+9. **Open the app.** Open the root URL first so Databricks completes sign-in. `/api/health` returns `{"ok":true}`. The index builds in under a minute on a small metastore, and secrets finish in the background. Then press **Verify against Unity Catalog**.
+
+To update, run `git pull` and `scripts/install.sh` again. To remove the app, see Cleanup.
+
+If something looks empty or wrong:
+- No catalogs or empty counts: `READ_METADATA` on the metastore is missing.
+- "Not confirmed: ... secrets could not be listed": the `workspace-access` entitlement is missing.
+- "Index failed" with a SQL error: the service principal has no `CAN_USE` on the warehouse, or the warehouse is not running.
+- An isolated catalog is missing: bind it to the workspace that runs the app, as described on the Workspaces screen.
 
 ## What the Objects screen shows
 - A tree of catalogs, schemas, tables and views, volumes and functions. Internal catalogs are hidden behind "Show internal catalogs". System catalogs are labelled "System".
